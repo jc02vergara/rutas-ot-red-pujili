@@ -161,8 +161,9 @@ svg.map{display:block;width:100%;height:auto;max-width:100%;cursor:crosshair;tou
     <div class="sum" id="sum"></div>
     <div class="progress" id="prog" aria-hidden="true"></div>
     <div class="sumfoot">
-      <span id="sync">Conectando con el registro compartido…</span>
+      <span id="sync">Cargando registro local…</span>
       <span class="who-me" id="whoBox" hidden><label class="lbl" for="me">Tu nombre</label><input id="me" class="field" maxlength="60" placeholder="Para firmar los cambios"></span>
+      <span class="chips" id="dataBox"><button type="button" class="btn" id="expBtn">Exportar respaldo</button><label class="btn" for="impFile">Importar respaldo</label><input type="file" id="impFile" accept="application/json,.json" hidden></span>
     </div>
   </section>
 
@@ -195,7 +196,6 @@ svg.map{display:block;width:100%;height:auto;max-width:100%;cursor:crosshair;tou
   <p class="note">Distancias en línea recta; el kilometraje y tiempo reales los da Google Maps o Waze al abrir el enlace. En órdenes extensas (OT05, OT03, OT27, OT02, OT28) el punto puede quedar lejos de la vía. OT07 y OT14: coordenadas a verificar en campo.</p>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 const D=[{"i":1,"ot":"REM-2025-64","s":"Alimentador 4 S/E Lasso","lat":-0.754239,"lon":-78.604772,"ha":50.0,"parr":"Mulaló (93%), Tanicuchí (7%)","p":[[-0.760084,-78.605964],[-0.755899,-78.606999],[-0.752581,-78.606579],[-0.751306,-78.605098],[-0.748061,-78.60545],[-0.74739,-78.602029],[-0.751476,-78.60182],[-0.760038,-78.604716]]},{"i":2,"ot":"REM-2025-100","s":"San Buenaventura – Bellavista – Colaisa","lat":-0.828178,"lon":-78.644571,"ha":527.9,"parr":"Guaytacama (93%), Tanicuchí (6%), Joseguango Bajo (1%)","p":[[-0.82101,-78.652885],[-0.808349,-78.643697],[-0.813424,-78.619969],[-0.835353,-78.647893]]},{"i":3,"ot":"REM-2025-99","s":"Rural Norte Saquisilí – Tanicuchí – Guaytacama","lat":-0.809646,"lon":-78.651589,"ha":820.3,"parr":"Guaytacama (81%), Tanicuchí (18%), Saquisilí (1%)","p":[[-0.814659,-78.660693],[-0.80465,-78.67222],[-0.793546,-78.650468],[-0.797202,-78.642617],[-0.823491,-78.630156],[-0.821485,-78.647299]]},{"i":4,"ot":"REM-2025-108","s":"Varios sectores de Alaquez","lat":-0.855071,"lon":-78.602245,"ha":79.9,"parr":"Alaquez (100%)","p":[[-0.851677,-78.602094],[-0.859502,-78.598156],[-0.864502,-78.599383],[-0.863159,-78.60593],[-0.858468,-78.606113]]},{"i":5,"ot":"REM-2025-133","s":"Isinche de Infantes","lat":-0.98896,"lon":-78.668606,"ha":918.9,"parr":"Pujilí (100%)","p":[[-0.981306,-78.648122],[-1.001943,-78.659926],[-0.996611,-78.686557],[-0.971304,-78.680468]]},{"i":6,"ot":"CON-2025-77","s":"Santán","lat":-0.937213,"lon":-78.590848,"ha":3.4,"parr":"Latacunga (100%)","p":[[-0.938495,-78.595536],[-0.938278,-78.595447],[-0.93851,-78.591405],[-0.937127,-78.591083],[-0.935725,-78.589324],[-0.935652,-78.588417],[-0.935869,-78.588525],[-0.93596,-78.589261],[-0.936719,-78.589683],[-0.937299,-78.590751],[-0.938881,-78.591271]]},{"i":7,"ot":"CON-2025-85","s":"San Marcos vía Chitán","lat":-0.884615,"lon":-78.573433,"ha":25.4,"parr":"Latacunga (100%)","w":1,"p":[[-0.885892,-78.577046],[-0.882275,-78.574785],[-0.8821,-78.569191],[-0.883663,-78.568777],[-0.885564,-78.572457]]},{"i":8,"ot":"REM-2025-89","s":"Pillig Tapalán – Ignacio Flores","lat":-0.943829,"lon":-78.596131,"ha":37.4,"parr":"Latacunga (100%)","p":[[-0.947131,-78.600712],[-0.942855,-78.599682],[-0.942454,-78.595794],[-0.941126,-78.595795],[-0.942533,-78.592112],[-0.947713,-78.593042],[-0.944805,-78.595622],[-0.945176,-78.59766],[-0.947337,-78.598296]]},{"i":9,"ot":"REM-2025-90","s":"Tapalán – Pilligloma","lat":-0.947823,"lon":-78.595295,"ha":18.6,"parr":"Latacunga (100%)","p":[[-0.945084,-78.595406],[-0.945037,-78.592649],[-0.947044,-78.592423],[-0.94907,-78.59446],[-0.948602,-78.597568],[-0.946559,-78.597084]]},{"i":10,"ot":"REM-2025-94","s":"El Banco San Isidro – Alaquez","lat":-0.848719,"lon":-78.555455,"ha":8.7,"parr":"Alaquez (100%)","p":[[-0.849633,-78.558203],[-0.846774,-78.553482],[-0.847804,-78.552583],[-0.850618,-78.55761]]},{"i":11,"ot":"REM-2025-91","s":"Culaguango Alto/Bajo – San Lorenzo","lat":-0.945892,"lon":-78.586561,"ha":6.9,"parr":"Latacunga (100%)","p":[[-0.944626,-78.585672],[-0.945267,-78.585025],[-0.947193,-78.586039],[-0.947791,-78.587331],[-0.946363,-78.588419],[-0.945422,-78.587117]]},{"i":12,"ot":"REM-2025-123","s":"San Rafael de Alpamalag","lat":-1.037358,"lon":-78.656097,"ha":23.8,"parr":"Pujilí (100%)","p":[[-1.040441,-78.656575],[-1.035805,-78.659039],[-1.035217,-78.657531],[-1.03659,-78.656784],[-1.035512,-78.653633],[-1.034255,-78.652852],[-1.034172,-78.650706],[-1.035826,-78.650705],[-1.035854,-78.651908],[-1.036831,-78.652518],[-1.037882,-78.655445],[-1.038478,-78.654708],[-1.039202,-78.655471]]},{"i":13,"ot":"CON-2025-69","s":"La Libertad – Guaytacama","lat":-0.81215,"lon":-78.636679,"ha":35.4,"parr":"Guaytacama (84%), Tanicuchí (16%)","p":[[-0.816284,-78.641079],[-0.814402,-78.637174],[-0.814402,-78.637129],[-0.807262,-78.640779],[-0.809899,-78.635524],[-0.816397,-78.634237]]},{"i":14,"ot":"REM-2025-79","s":"Quisinche Bajo","lat":-0.79775,"lon":-78.582168,"ha":20.1,"parr":"Mulaló (77%), Joseguango Bajo (23%)","w":1,"p":[[-0.798923,-78.586627],[-0.796844,-78.585865],[-0.79657,-78.58213],[-0.797002,-78.578125],[-0.798493,-78.578151],[-0.798849,-78.58273]]},{"i":15,"ot":"CON-2025-84","s":"Agua Clara – Las Parcelas","lat":-0.811414,"lon":-78.60696,"ha":42.3,"parr":"Joseguango Bajo (100%)","p":[[-0.816953,-78.610062],[-0.815868,-78.611141],[-0.807215,-78.606746],[-0.807747,-78.604581],[-0.815079,-78.605502]]},{"i":16,"ot":"REM-2025-86","s":"Salatilín","lat":-0.78974,"lon":-78.572521,"ha":63.7,"parr":"Mulaló (100%)","p":[[-0.789329,-78.579557],[-0.786866,-78.573147],[-0.787133,-78.565541],[-0.790152,-78.566105],[-0.792226,-78.572102],[-0.791803,-78.576323]]},{"i":17,"ot":"REM-2025-83","s":"Pilligsillí – Maca Chico","lat":-0.863466,"lon":-78.691295,"ha":188.3,"parr":"Poaló (75%), Saquisilí (25%)","p":[[-0.85246,-78.684693],[-0.854258,-78.682797],[-0.856889,-78.68434],[-0.861012,-78.684391],[-0.87165,-78.68284],[-0.86849,-78.687889],[-0.867001,-78.692703],[-0.865922,-78.701316],[-0.859227,-78.693777],[-0.855273,-78.686954]]},{"i":18,"ot":"REM-2025-87","s":"Yacupungo – Pastocalle","lat":-0.695693,"lon":-78.600101,"ha":175.4,"parr":"San Juan de Pastocalle (100%)","p":[[-0.687468,-78.600067],[-0.693269,-78.596436],[-0.701729,-78.594448],[-0.70645,-78.599222],[-0.70732,-78.604421],[-0.698118,-78.604632],[-0.689747,-78.603604]]},{"i":19,"ot":"CON-2025-76","s":"Coop. Vicente León – Cotopilaló","lat":-0.745696,"lon":-78.721711,"ha":17.2,"parr":"Toacaso (100%)","p":[[-0.747914,-78.719586],[-0.744934,-78.725496],[-0.743288,-78.724159],[-0.746458,-78.717943]]},{"i":20,"ot":"REM-2025-117","s":"Calvario Sur","lat":-0.961547,"lon":-78.682541,"ha":43.9,"parr":"Pujilí (100%)","p":[[-0.956787,-78.682381],[-0.956596,-78.67958],[-0.958413,-78.680144],[-0.961379,-78.681049],[-0.965682,-78.680903],[-0.966261,-78.682564],[-0.961715,-78.683896],[-0.958318,-78.686799],[-0.956934,-78.685758]]},{"i":21,"ot":"REM-2025-122","s":"Guápulo Norte","lat":-0.933917,"lon":-78.696223,"ha":16.2,"parr":"Pujilí (97%), La Victoria (3%)","p":[[-0.93163,-78.696147],[-0.932017,-78.694495],[-0.936483,-78.694761],[-0.936819,-78.696359],[-0.934677,-78.697789],[-0.933159,-78.697889]]},{"i":22,"ot":"REM-2025-115","s":"Isinche Grande","lat":-0.978754,"lon":-78.721528,"ha":13.3,"parr":"Pujilí (100%)","p":[[-0.981478,-78.725445],[-0.98078,-78.723254],[-0.98059,-78.722114],[-0.977073,-78.721982],[-0.977027,-78.720976],[-0.980435,-78.721045],[-0.981221,-78.719455],[-0.982215,-78.719032],[-0.982351,-78.719966],[-0.98153,-78.721637],[-0.98249,-78.725346]]},{"i":23,"ot":"REM-2025-126","s":"Tigua Huayrapungo Chico","lat":-0.891695,"lon":-78.827871,"ha":28.4,"parr":"Guangaje (100%)","p":[[-0.887106,-78.826147],[-0.889718,-78.825517],[-0.893009,-78.825874],[-0.893878,-78.827967],[-0.893554,-78.829772],[-0.890381,-78.830178],[-0.888174,-78.828563]]},{"i":24,"ot":"CON-2025-119","s":"Chuquirapamba – Cuadrapamba – Guayama","lat":-0.842646,"lon":-78.830384,"ha":100.5,"parr":"Guangaje (100%)","p":[[-0.835945,-78.827452],[-0.836568,-78.825547],[-0.848194,-78.824876],[-0.848628,-78.825729],[-0.843462,-78.834525],[-0.841836,-78.836618]]},{"i":25,"ot":"CON-2025-78","s":"Maca Laigua Centro – Poaló","lat":-0.871575,"lon":-78.715181,"ha":23.8,"parr":"Poaló (100%)","p":[[-0.872124,-78.717945],[-0.870116,-78.716365],[-0.868914,-78.716626],[-0.868036,-78.71431],[-0.871027,-78.712323],[-0.874473,-78.715626]]},{"i":26,"ot":"REM-2025-125","s":"Santa Rosa – Camino Real","lat":-0.907137,"lon":-78.683261,"ha":79.8,"parr":"La Victoria (72%), 11 de Noviembre (26%), Poaló (2%)","p":[[-0.900324,-78.681116],[-0.906235,-78.679047],[-0.910657,-78.681576],[-0.913706,-78.686639],[-0.908039,-78.687316],[-0.903554,-78.685541]]},{"i":27,"ot":"REM-2025-114","s":"Yanashpa y Pucausha – Zumbahua","lat":-0.946022,"lon":-78.903072,"ha":580.8,"parr":"Zumbahua (100%)","p":[[-0.970931,-78.89618],[-0.963441,-78.905293],[-0.925681,-78.913094],[-0.928604,-78.901667],[-0.96488,-78.892475]]},{"i":28,"ot":"REM-2025-113","s":"La Cocha – Vaquería – Pasobollo","lat":-0.922734,"lon":-78.913159,"ha":525.1,"parr":"Zumbahua (100%)","p":[[-0.937746,-78.920425],[-0.927896,-78.928541],[-0.914492,-78.919666],[-0.917573,-78.901548],[-0.929064,-78.900751]]},{"i":29,"ot":"REM-2025-118","s":"Chicho – Zumbahua","lat":-0.899804,"lon":-78.959383,"ha":50.3,"parr":"Zumbahua (100%)","p":[[-0.901694,-78.960326],[-0.896778,-78.964523],[-0.894236,-78.961839],[-0.897911,-78.953331]]},{"i":30,"ot":"REM-2025-116","s":"Macapungo","lat":-0.88513,"lon":-78.896324,"ha":231.2,"parr":"Zumbahua (100%)","p":[[-0.89667,-78.901488],[-0.88934,-78.905776],[-0.873936,-78.893255],[-0.88092,-78.88621]]},{"i":32,"ot":"REM-2025-121","s":"Yanaturo – Zumbahua","lat":-0.962453,"lon":-78.907189,"ha":94.7,"parr":"Zumbahua (100%)","p":[[-0.956391,-78.907974],[-0.958259,-78.902251],[-0.965953,-78.90257],[-0.965,-78.910268],[-0.959912,-78.913639]]},{"i":33,"ot":"REM-2025-68","s":"Mollepamba San Ramón","lat":-0.841876,"lon":-78.680433,"ha":11.6,"parr":"Saquisilí (100%)","p":[[-0.845037,-78.681967],[-0.838816,-78.679573],[-0.836482,-78.677796],[-0.836898,-78.677257],[-0.839873,-78.679024],[-0.839872,-78.676708],[-0.840713,-78.677012],[-0.840714,-78.679608],[-0.843038,-78.680621],[-0.843535,-78.679875],[-0.844195,-78.680162],[-0.84396,-78.680944],[-0.845199,-78.681563]]}];
 
@@ -205,7 +205,7 @@ const STL=Object.fromEntries(ST);
 let O={lat:-0.927145065763703,lon:-78.61932669498853}, sel=null, fSt=null, S={}, readOnly=false, deferred=false, rowState={};
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
 {const s=ls.get('ot-origin',null); if(s&&isFinite(s.lat)) O=s;}
-S=ls.get('ot-estados-cache',{})||{};
+S=ls.get('ot-estados',null)||ls.get('ot-estados-cache',{})||{};
 const st=i=>(S[i]&&STL[S[i].estado])?S[i].estado:'pendiente';
 const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fdt=iso=>{try{return new Date(iso).toLocaleString('es-EC',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});}catch(e){return '';}};
@@ -271,12 +271,11 @@ function copy(t,btn){const lab=btn.querySelector('.t');const done=()=>{const o=l
 /* ---------- estados ---------- */
 function setRowState(i,s){rowState[i]=s;const n=document.getElementById('sv'+i);if(n)n.innerHTML=savedHtml(i);}
 function savedHtml(i){const rec=S[i]||{},rs=rowState[i];let h='';
-  if(rs==='saving')h+='<span>Guardando…</span>';else if(rs==='ok')h+='<span class="ok">Guardado</span>';else if(rs==='err')h+='<span class="err">No se guardó. Revisa la conexión y vuelve a intentarlo.</span>';
+  if(rs==='saving')h+='<span>Guardando…</span>';else if(rs==='ok')h+='<span class="ok">Guardado</span>';else if(rs==='err')h+='<span class="err">No se guardó: el almacenamiento del navegador está lleno o bloqueado.</span>';
   if(rec.fecha)h+=`<span>Actualizado ${fdt(rec.fecha)}${STORE.who(rec)?' por '+esc(STORE.who(rec)):''}</span>`;return h;}
 async function save(i,patch){
   const prev=S[i]?{...S[i]}:null;
   S[i]={...(S[i]||{estado:'pendiente',nota:''}),...patch,fecha:new Date().toISOString()};
-  ls.set('ot-estados-cache',S);
   setRowState(i,'saving');renderSummary();drawMap();renderTour();
   const row=document.getElementById('r'+i);if(row){row.dataset.st=st(i);row.style.setProperty('--stc','var(--st-'+st(i)+')');}
   try{await STORE.save(i,S[i]);setRowState(i,'ok');setTimeout(()=>{if(rowState[i]==='ok')setRowState(i,null);},2500);}
@@ -358,37 +357,45 @@ function renderAll(){drawMap();renderSummary();renderList();renderTour();}
 $('#orig').value=f6(O.lat)+', '+f6(O.lon);
 
 
-const SB_URL='https://gtocfnxlpbpecjycirio.supabase.co', SB_KEY='sb_publishable_TEJMlOl7JuJFRQtCj5CS_Q_DPxA4_4L';
-const STORE={sb:null,
+const K_EST='ot-estados', K_HIS='ot-historial', HIS_MAX=3000;
+const STORE={
  who(rec){return rec.por||'';},
- map(r){return {estado:r.estado,nota:r.nota||'',fecha:r.actualizado,por:r.actualizado_por||''};},
+ write(k,v){localStorage.setItem(k,JSON.stringify(v));},
  async init(onData,onStatus){
   $('#whoBox').hidden=false;const me=$('#me');me.value=ls.get('ot-me','');
   me.addEventListener('change',()=>ls.set('ot-me',me.value.trim()));
-  if(!window.supabase){onStatus('No se pudo cargar la conexión con la base de datos. Revisa tu internet y recarga.');return;}
-  this.sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:false}});
-  const load=async()=>{
-    const {data,error}=await this.sb.from('ot_estados').select('item,estado,nota,actualizado,actualizado_por');
-    if(error){onStatus('No se pudo leer la base de datos. Revisa tu conexión y recarga la página.');return false;}
-    const N={};data.forEach(r=>{if(r.actualizado)N[r.item]=this.map(r);});onData(N);return true;};
-  if(await load()) onStatus('Conectado · los cambios se ven al instante en todos los dispositivos.');
-  this.sb.channel('ot-estados').on('postgres_changes',{event:'UPDATE',schema:'public',table:'ot_estados'},p=>{
-    const r=p.new;onData({...S,[r.item]:this.map(r)});
-  }).subscribe(s=>{if(s==='CHANNEL_ERROR'||s==='TIMED_OUT')onStatus('Conectado sin tiempo real: recarga para ver cambios de otras personas.');});
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden)load();});
+  try{localStorage.setItem('ot-test','1');localStorage.removeItem('ot-test');}
+  catch(e){onStatus('El navegador no permite guardar datos (modo privado o bloqueado). Los cambios se perderán al cerrar.');return;}
+  if(ls.get(K_EST,null)==null){this.write(K_EST,S);try{localStorage.removeItem('ot-estados-cache');}catch(e){}}
+  onStatus('Guardado en este dispositivo · usa Exportar respaldo para pasar los datos a otro equipo.');
+  window.addEventListener('storage',e=>{if(e.key===K_EST)onData(ls.get(K_EST,{})||{});});
+  $('#expBtn').addEventListener('click',()=>{
+   const blob=new Blob([JSON.stringify({app:'rutas-ot-red-pujili',v:1,exportado:new Date().toISOString(),estados:ls.get(K_EST,{}),historial:ls.get(K_HIS,[])},null,1)],{type:'application/json'});
+   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='rutas-ot-respaldo-'+new Date().toISOString().slice(0,10)+'.json';
+   document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);});
+  $('#impFile').addEventListener('change',async e=>{
+   const f=e.target.files[0];e.target.value='';if(!f)return;
+   try{const j=JSON.parse(await f.text());const est=j&&j.estados;
+    if(!est||typeof est!=='object'||Array.isArray(est))throw 0;
+    const N={};Object.keys(est).forEach(k=>{const i=+k,r=est[k];
+     if(D.some(d=>d.i===i)&&r&&ST.some(([x])=>x===r.estado))N[i]={estado:r.estado,nota:String(r.nota||'').slice(0,500),fecha:r.fecha||null,por:String(r.por||'').slice(0,60)};});
+    if(!confirm('Se reemplazarán los estados de este dispositivo con '+Object.keys(N).length+' órdenes del respaldo. ¿Continuar?'))return;
+    this.write(K_EST,N);if(Array.isArray(j.historial))this.write(K_HIS,j.historial.slice(-HIS_MAX));
+    onData(N);onStatus('Respaldo importado · '+Object.keys(N).length+' órdenes.');
+   }catch(err){onStatus('El archivo no es un respaldo válido de Rutas OT.');}
+  });
  },
  async save(i,rec){
-  if(!this.sb) throw new Error('sin conexión');
-  const me=$('#me').value.trim();rec.por=me;
-  const {data,error}=await this.sb.from('ot_estados').update({estado:rec.estado,nota:rec.nota||'',actualizado_por:me||null}).eq('item',i).select('actualizado');
-  if(error) throw error;
-  if(data&&data[0]) rec.fecha=data[0].actualizado;
+  const me=$('#me').value.trim();rec.por=me;rec.fecha=new Date().toISOString();
+  const all=ls.get(K_EST,{})||{};all[i]=rec;this.write(K_EST,all);
+  const h=ls.get(K_HIS,[])||[];h.push({item:i,estado:rec.estado,nota:rec.nota||'',por:me,fecha:rec.fecha});
+  try{this.write(K_HIS,h.slice(-HIS_MAX));}catch(e){}
  }
 };
 
 
 renderAll();
-STORE.init(N=>{S=N;ls.set('ot-estados-cache',S);renderAll();},t=>{$('#sync').textContent=t;});
+STORE.init(N=>{S=N;renderAll();},t=>{$('#sync').textContent=t;});
 </script>
 
 </body></html>
