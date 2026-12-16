@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/regular/style.css">
 <style>
-/* Geoportal: barra superior, panel lateral (origen, órdenes, recorrido, datos) y mapa Leaflet con capas, leyenda y coordenadas.
+/* Geoportal: barra superior, panel lateral (ubicación, órdenes, recorrido, datos) y mapa Leaflet con capas, leyenda y coordenadas.
    Estilo plano: bordes de 1px, radio 4px, sin sombras. El color se reserva para los estados de las órdenes. */
 :root{
   --bg:#eef0f2; --panel:#fbfbfc; --sunk:#f2f4f6; --hover:#eceff2;
@@ -64,10 +64,9 @@ select.field{padding-right:6px}
 .btn .ph{font-size:16px}
 .icon-btn{width:36px;padding:0}
 
-/* ---------- origen ---------- */
+/* ---------- ubicación ---------- */
 .org{padding:12px 16px;border-bottom:1px solid var(--line);display:grid;gap:8px}
 .org .r1{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px}
-.org .r2{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:6px}
 .msg{font-size:12px;color:var(--warn);margin:0}
 .msg.ok{color:var(--mute)}
 .msg:empty{display:none}
@@ -185,13 +184,8 @@ button.lg[aria-pressed="true"]{background:var(--sunk);box-shadow:inset 0 0 0 1px
 .sym-pt.obs{background:#fff;border:2px solid #fff;box-shadow:0 0 0 2px var(--st-observado)}
 .sym-pt.chk{background:#fff;border:2px dashed var(--ink2);box-shadow:none}
 .sym-area{width:18px;height:12px;border:1.5px solid var(--ink2);background:color-mix(in srgb,var(--ink2) 14%,transparent)}
-.sym-org{width:12px;height:12px;background:var(--ink);transform:rotate(45deg);border:2px solid #fff;box-shadow:0 0 0 1px var(--ink)}
-.sym-line{width:20px;border-top:2px dashed var(--ink)}
 .sym-tour{width:20px;border-top:2.5px solid #6b46c1}
-.sym-acc{width:16px;height:16px;border-radius:50%;border:1px solid var(--ink2);background:color-mix(in srgb,var(--ink2) 10%,transparent)}
 .coords{position:absolute;right:12px;bottom:12px;z-index:1000;padding:4px 8px;font:12px var(--fm);background:var(--panel);border:1px solid var(--line2);border-radius:var(--r);color:var(--ink2)}
-.pickhint{position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:1000;padding:8px 12px;background:var(--ink);color:var(--on-ink);border-radius:var(--r);font-size:13px;display:flex;gap:10px;align-items:center}
-.pickhint button{border:1px solid #5d6873;background:none;color:var(--on-ink);border-radius:var(--r);height:26px;padding:0 8px;font-size:12px}
 .peek{position:absolute;left:8px;right:8px;bottom:8px;z-index:1001;background:var(--panel);border:1px solid var(--line2);border-radius:var(--r);padding:10px 12px;display:grid;gap:8px}
 .peek .ph-top{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center}
 .peek .t{font-weight:600;line-height:1.25}
@@ -203,14 +197,12 @@ button.lg[aria-pressed="true"]{background:var(--sunk);box-shadow:inset 0 0 0 1px
 .leaflet-control-attribution{font-size:10px;background:color-mix(in srgb,var(--panel) 85%,transparent)!important}
 .leaflet-bottom.leaflet-right .leaflet-control-scale{margin:0 12px 44px 0}
 .leaflet-control-scale-line{border-color:var(--ink2);background:color-mix(in srgb,var(--panel) 85%,transparent);font:11px var(--fm);color:var(--ink)}
-.leaflet-container.picking{cursor:crosshair}
 .mk{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:600 11px var(--fm);color:#fff;background:var(--stc);border:2px solid #fff;box-shadow:0 0 0 1px var(--stc)}
 .mk.pendiente{background:#fff;color:var(--ink);border-color:var(--stc);box-shadow:none}
 .mk.chk{border-style:dashed;border-color:var(--ink2)}
 .mk.obs{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--st-observado)}
 .mk.pendiente.obs{box-shadow:0 0 0 2px var(--st-observado)}
 .mk.sel{width:32px;height:32px;margin:-3px;font-size:12px;box-shadow:0 0 0 2px #fff,0 0 0 4px var(--ink)}
-.og{width:16px;height:16px;background:var(--ink);transform:rotate(45deg);border:3px solid #fff;box-shadow:0 0 0 1px var(--ink)}
 .leaflet-tooltip.nm{background:var(--panel);border:1px solid var(--line2);border-radius:var(--r);box-shadow:none;padding:1px 6px;font:500 11px var(--f);color:var(--ink)}
 .leaflet-tooltip.nm::before{display:none}
 
@@ -235,8 +227,6 @@ button.lg[aria-pressed="true"]{background:var(--sunk);box-shadow:inset 0 0 0 1px
   .leaflet-bottom.leaflet-right .leaflet-control-scale{margin:0 8px 8px 0}
   .app.peeking .legend,.app.peeking .leaflet-control-scale{display:none}
   .field,.nota{font-size:16px}
-  .org .r2{grid-template-columns:1fr 1fr}
-  .org .r2 select{grid-column:1/-1}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
@@ -252,22 +242,13 @@ button.lg[aria-pressed="true"]{background:var(--sunk);box-shadow:inset 0 0 0 1px
   <aside class="side" aria-label="Panel de órdenes">
     <form class="org" id="f" autocomplete="off">
       <div>
-        <label class="lbl" for="orig">Origen del recorrido (lat, lon)</label>
+        <label class="lbl" for="orig">Tu ubicación (lat, lon)</label>
         <div class="r1">
-          <input id="orig" class="field mono" inputmode="decimal" spellcheck="false">
-          <button type="submit" class="btn">Aplicar</button>
+          <input id="orig" class="field mono" inputmode="decimal" spellcheck="false" placeholder="-0.9271, -78.6193">
+          <button type="submit" class="btn"><i class="ph ph-magnifying-glass"></i>Buscar</button>
         </div>
       </div>
-      <div class="r2">
-        <button type="button" class="btn pri" id="gpsBtn"><i class="ph ph-crosshair"></i><span>Mi ubicación</span></button>
-        <button type="button" class="btn" id="pickBtn" aria-pressed="false"><i class="ph ph-hand-pointing"></i><span>En el mapa</span></button>
-        <select class="field" id="preset" aria-label="Puntos de origen guardados">
-          <option value="">Puntos fijos</option>
-          <option value="-0.927145065763703,-78.61932669498853">Punto base</option>
-          <option value="-0.934400,-78.615600">Latacunga centro</option>
-          <option value="-0.957300,-78.696300">Pujilí centro</option>
-        </select>
-      </div>
+      <button type="button" class="btn pri" id="gpsBtn"><i class="ph ph-crosshair"></i><span>Usar mi ubicación actual (GPS)</span></button>
       <p class="msg" id="msg" role="status"></p>
     </form>
 
@@ -292,7 +273,7 @@ button.lg[aria-pressed="true"]{background:var(--sunk);box-shadow:inset 0 0 0 1px
 
     <div class="pane" id="pane-tour" hidden>
       <div class="pad stack">
-        <p class="note">Orden por vecino más cercano desde el origen. Google Maps acepta hasta 9 paradas intermedias por enlace, así que el recorrido se divide en tramos y cada uno arranca donde terminó el anterior.</p>
+        <p class="note">Orden por vecino más cercano desde tu ubicación. Google Maps acepta hasta 9 paradas intermedias por enlace, así que el recorrido se divide en tramos y cada uno arranca donde terminó el anterior.</p>
         <label class="chk"><input type="checkbox" id="skipDone" checked> Omitir órdenes cerradas</label>
         <label class="chk"><input type="checkbox" id="tourOnMap"> Dibujar el recorrido en el mapa</label>
       </div>
@@ -323,8 +304,7 @@ button.lg[aria-pressed="true"]{background:var(--sunk);box-shadow:inset 0 0 0 1px
       </div>
       <div class="tgroup">
         <button type="button" id="fitBtn" title="Ver todas las órdenes" aria-label="Ver todas las órdenes"><i class="ph ph-arrows-out"></i></button>
-        <button type="button" id="gpsMap" title="Usar mi ubicación como origen" aria-label="Usar mi ubicación como origen"><i class="ph ph-crosshair"></i></button>
-        <button type="button" id="pickMap" title="Elegir origen en el mapa" aria-label="Elegir origen en el mapa" aria-pressed="false"><i class="ph ph-hand-pointing"></i></button>
+        <button type="button" id="gpsMap" title="Actualizar mi ubicación (GPS)" aria-label="Actualizar mi ubicación (GPS)"><i class="ph ph-crosshair"></i></button>
       </div>
       <div class="tgroup">
         <button type="button" id="layBtn" title="Capas" aria-label="Capas" aria-expanded="false" aria-controls="layers"><i class="ph ph-stack"></i></button>
@@ -342,14 +322,10 @@ button.lg[aria-pressed="true"]{background:var(--sunk);box-shadow:inset 0 0 0 1px
         <h3>Otros elementos</h3>
         <div class="lg"><span class="sym sym-pt chk"></span><span>Coordenada a verificar</span></div>
         <div class="lg"><span class="sym sym-area"></span><span>Área de implantación</span></div>
-        <div class="lg"><span class="sym sym-org"></span><span>Origen</span></div>
-        <div class="lg"><span class="sym sym-acc"></span><span>Precisión del GPS</span></div>
-        <div class="lg"><span class="sym sym-line"></span><span>Origen a orden elegida</span></div>
         <div class="lg"><span class="sym sym-tour"></span><span>Recorrido sugerido</span></div>
       </div>
     </details>
     <div class="coords mono" id="coords" aria-live="off"></div>
-    <div class="pickhint" id="pickHint" hidden><span>Toca el mapa para fijar el origen</span><button type="button" id="pickCancel">Cancelar</button></div>
     <div class="peek" id="peek" hidden></div>
   </main>
 
@@ -368,7 +344,7 @@ const $=s=>document.querySelector(s);
 const ST=[['pendiente','Pendiente'],['visitado','Visitado'],['capacitado','Capacitado'],['cerrado','Cerrado'],['observado','Con observación']];
 const STL=Object.fromEntries(ST);
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
-let O={lat:-0.927145065763703,lon:-78.61932669498853}, Oacc=null, sel=null, fSt=null, S={}, rowState={}, view='list', picking=false;
+let O={lat:-0.927145065763703,lon:-78.61932669498853}, sel=null, fSt=null, S={}, rowState={}, view='list';
 {const s=ls.get('ot-origin',null); if(s&&isFinite(s.lat)) O={lat:+s.lat,lon:+s.lon};}
 S=ls.get('ot-estados',null)||ls.get('ot-estados-cache',{})||{};
 const PROG=['cerrado','capacitado','visitado'], MARK=['visitado','capacitado','cerrado','observado'];
@@ -411,11 +387,11 @@ const BASES={
     L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}',{maxZoom:19})])},
   topo:{n:'Topográfico',l:L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',{maxZoom:17,attribution:'© OpenStreetMap, SRTM, © OpenTopoMap'})}
 };
-const OVS={areas:{n:'Áreas de implantación',on:true},puntos:{n:'Puntos de destino',on:true},nombres:{n:'Nombres de las órdenes',on:false},linea:{n:'Línea a la orden elegida',on:true},recorrido:{n:'Recorrido sugerido',on:false}};
+const OVS={areas:{n:'Áreas de implantación',on:true},puntos:{n:'Puntos de destino',on:true},nombres:{n:'Nombres de las órdenes',on:false},recorrido:{n:'Recorrido sugerido',on:false}};
 let base=ls.get('ot-base','claro'); if(!BASES[base]) base='claro';
 {const o=ls.get('ot-capas',null); if(o) for(const k in OVS) if(k in o) OVS[k].on=!!o[k];}
 BASES[base].l.addTo(map);
-const gAreas=L.featureGroup().addTo(map), gPts=L.featureGroup().addTo(map), gLines=L.layerGroup().addTo(map), gOrg=L.layerGroup().addTo(map);
+const gAreas=L.featureGroup().addTo(map), gPts=L.featureGroup().addTo(map), gLines=L.layerGroup().addTo(map);
 
 function setBase(k){map.removeLayer(BASES[base].l);base=k;BASES[k].l.addTo(map);BASES[k].l.bringToBack&&BASES[k].l.bringToBack();ls.set('ot-base',k);}
 $('#bases').innerHTML=Object.entries(BASES).map(([k,b])=>`<label><input type="radio" name="base" value="${k}" ${k===base?'checked':''}>${b.n}</label>`).join('');
@@ -430,66 +406,57 @@ const mkIcon=d=>{const s=st(d.i);return L.divIcon({className:'',iconSize:[26,26]
   html:`<div class="mk ${s}${d.w?' chk':''}${obs(d.i)?' obs':''}${sel===d.i?' sel':''}" style="--stc:var(--st-${s})">${d.i}</div>`});};
 
 function drawMap(){
-  gAreas.clearLayers();gPts.clearLayers();gLines.clearLayers();gOrg.clearLayers();
+  gAreas.clearLayers();gPts.clearLayers();gLines.clearLayers();
   const shown=D.filter(vis);
   if(OVS.areas.on) shown.forEach(d=>{const c=COL[st(d.i)],s=sel===d.i;
-    L.polygon(d.p,{color:obs(d.i)?COL.observado:c,dashArray:obs(d.i)?'5 4':null,weight:s?3:1.5,fillColor:c,fillOpacity:s?.3:.14,opacity:.95}).on('click',ev=>{L.DomEvent.stop(ev);if(!picking)pick(d.i);else setOrigin(ev.latlng,'mapa');}).bindTooltip(`OT${d.i} ${esc(d.s)}`,{sticky:true,className:'nm'}).addTo(gAreas);});
-  if(OVS.recorrido.on){const seq=tourSeq();if(seq.length)L.polyline([[O.lat,O.lon],...seq.map(d=>[d.lat,d.lon])],{color:TOUR,weight:2.5,opacity:.85,interactive:false}).addTo(gLines);}
-  if(OVS.linea.on&&sel&&byId[sel])L.polyline([[O.lat,O.lon],[byId[sel].lat,byId[sel].lon]],{color:INK,weight:2,dashArray:'6 6',interactive:false}).addTo(gLines);
+    L.polygon(d.p,{color:obs(d.i)?COL.observado:c,dashArray:obs(d.i)?'5 4':null,weight:s?3:1.5,fillColor:c,fillOpacity:s?.3:.14,opacity:.95}).on('click',ev=>{L.DomEvent.stop(ev);pick(d.i);}).bindTooltip(`OT${d.i} ${esc(d.s)}`,{sticky:true,className:'nm'}).addTo(gAreas);});
+  if(OVS.recorrido.on){const seq=tourSeq();if(seq.length)L.polyline(seq.map(d=>[d.lat,d.lon]),{color:TOUR,weight:2.5,opacity:.85,interactive:false}).addTo(gLines);}
   if(OVS.puntos.on) shown.forEach(d=>{const m=L.marker([d.lat,d.lon],{icon:mkIcon(d),title:`OT${d.i} ${d.s}`,riseOnHover:true,zIndexOffset:sel===d.i?1000:0})
-    .on('click',ev=>{if(picking){setOrigin(ev.latlng,'mapa');return;}pick(d.i);});
+    .on('click',()=>pick(d.i));
     if(OVS.nombres.on)m.bindTooltip(esc(d.s),{permanent:true,direction:'right',offset:[14,0],className:'nm'});
     m.addTo(gPts);});
-  if(Oacc&&Oacc<2000)L.circle([O.lat,O.lon],{radius:Oacc,color:INK,weight:1,fillColor:INK,fillOpacity:.08,interactive:false}).addTo(gOrg);
-  L.marker([O.lat,O.lon],{icon:L.divIcon({className:'',iconSize:[16,16],iconAnchor:[8,8],html:'<div class="og"></div>'}),title:'Origen',zIndexOffset:2000,keyboard:false}).addTo(gOrg);
 }
-function fitAll(){const b=L.latLngBounds(D.flatMap(d=>d.p));b.extend([O.lat,O.lon]);map.fitBounds(b,isMobile()?{padding:[30,30]}:{paddingTopLeft:[250,30],paddingBottomRight:[60,30]});}
+function fitAll(){const b=L.latLngBounds(D.flatMap(d=>d.p));map.fitBounds(b,isMobile()?{padding:[30,30]}:{paddingTopLeft:[250,30],paddingBottomRight:[60,30]});}
 function zoomArea(d){map.flyToBounds(L.latLngBounds(d.p),{padding:isMobile()?[30,30]:[60,60],maxZoom:18,duration:.6});}
 function flyTo(d){const b=L.latLngBounds(d.p);map.flyToBounds(b,{padding:isMobile()?[40,40]:[80,80],maxZoom:16,duration:.6});}
 
-map.on('click',e=>{if(picking){setOrigin(e.latlng,'mapa');return;}if(sel){sel=null;renderAll();}});
+map.on('click',()=>{if(sel){sel=null;renderAll();}});
 map.on('mousemove',e=>{$('#coords').textContent=f6(e.latlng.lat)+', '+f6(e.latlng.lng)+'  z'+map.getZoom();});
 map.on('zoomend',()=>{const t=$('#coords').textContent;if(t)$('#coords').textContent=t.replace(/z\d+$/,'z'+map.getZoom());});
 L.DomEvent.disableClickPropagation($('#tools'));L.DomEvent.disableScrollPropagation($('#layers'));L.DomEvent.disableClickPropagation($('#layers'));
-L.DomEvent.disableClickPropagation($('#legend'));L.DomEvent.disableScrollPropagation($('#legend'));L.DomEvent.disableClickPropagation($('#peek'));L.DomEvent.disableClickPropagation($('#pickHint'));
+L.DomEvent.disableClickPropagation($('#legend'));L.DomEvent.disableScrollPropagation($('#legend'));L.DomEvent.disableClickPropagation($('#peek'));
 $('#zIn').onclick=()=>map.zoomIn();$('#zOut').onclick=()=>map.zoomOut();$('#fitBtn').onclick=fitAll;
 $('#layBtn').onclick=()=>{const h=$('#layers').hidden;$('#layers').hidden=!h;$('#layBtn').setAttribute('aria-expanded',String(h));$('#layBtn').setAttribute('aria-pressed',String(h));};
 $('#legend').open=!isMobile();
 
-/* ---------- origen ---------- */
-function setOrigin(o,src){O={lat:+o.lat,lon:+(o.lon??o.lng)};if(src!=='gps')Oacc=null;$('#orig').value=f6(O.lat)+', '+f6(O.lon);ls.set('ot-origin',O);
-  setPicking(false);if(src==='mapa'){msg('Origen fijado en el mapa.',true);}renderAll();}
+/* ---------- ubicación (punto de partida de distancias y rutas) ---------- */
+function setOrigin(o){O={lat:+o.lat,lon:+o.lon};$('#orig').value=f6(O.lat)+', '+f6(O.lon);ls.set('ot-origin',O);renderAll();}
 function msg(t,ok){const m=$('#msg');m.textContent=t;m.classList.toggle('ok',!!ok);}
-function setPicking(on){picking=on;$('#pickBtn').setAttribute('aria-pressed',String(on));$('#pickMap').setAttribute('aria-pressed',String(on));
-  $('#pickHint').hidden=!on;map.getContainer().classList.toggle('picking',on);}
 $('#f').addEventListener('submit',e=>{e.preventDefault();
   const m=$('#orig').value.match(/(-?\d+(?:\.\d+)?)\s*[,; ]\s*(-?\d+(?:\.\d+)?)/);
   if(!m){msg('Formato no válido. Escribe latitud y longitud separadas por coma, por ejemplo -0.9271, -78.6193.');return;}
   let a=+m[1],b=+m[2]; if(Math.abs(a)>Math.abs(b)) [a,b]=[b,a];
   if(Math.abs(a)>5||b>-75||b<-82){msg('La coordenada queda fuera de Ecuador continental. Revisa el orden lat, lon.');return;}
-  msg('');setOrigin({lat:a,lon:b});map.panTo([a,b]);});
-$('#preset').addEventListener('change',e=>{if(!e.target.value)return;const [a,c]=e.target.value.split(',');msg('');setOrigin({lat:a,lon:c});map.panTo([+a,+c]);e.target.value='';});
-$('#pickBtn').onclick=$('#pickMap').onclick=()=>{const on=!picking;setPicking(on);if(on&&isMobile())setView('map');};
-$('#pickCancel').onclick=()=>setPicking(false);
-function useGps(){
+  msg('Ubicación actualizada.',true);setOrigin({lat:a,lon:b});});
+function useGps(auto){
   const bs=[$('#gpsBtn'),$('#gpsMap')];
-  if(!('geolocation' in navigator)){msg('Este navegador no tiene acceso al GPS. Pega las coordenadas o elige el punto en el mapa.');return;}
-  if(!window.isSecureContext){msg('El GPS solo funciona si la página se abre con https://.');return;}
-  bs.forEach(b=>b.disabled=true);$('#gpsBtn span').textContent='Buscando señal…';msg('');
-  const fin=()=>{bs.forEach(b=>b.disabled=false);$('#gpsBtn span').textContent='Mi ubicación';};
+  if(!('geolocation' in navigator)){if(!auto)msg('Este navegador no tiene acceso al GPS. Escribe tus coordenadas y toca Buscar.');return;}
+  if(!window.isSecureContext){if(!auto)msg('El GPS solo funciona si la página se abre con https://.');return;}
+  bs.forEach(b=>b.disabled=true);$('#gpsBtn span').textContent='Buscando tu ubicación…';msg('');
+  const fin=()=>{bs.forEach(b=>b.disabled=false);$('#gpsBtn span').textContent='Usar mi ubicación actual (GPS)';};
   navigator.geolocation.getCurrentPosition(p=>{fin();
     const {latitude:a,longitude:c,accuracy:acc}=p.coords;
     if(Math.abs(a)>5||c>-75||c<-82){msg('El GPS dio una ubicación fuera de Ecuador continental ('+f6(a)+', '+f6(c)+'). No se aplicó.');return;}
-    Oacc=acc;setOrigin({lat:a,lon:c},'gps');map.flyTo([a,c],Math.max(map.getZoom(),14),{duration:.6});
-    msg('Origen tomado del GPS, precisión ±'+Math.round(acc)+' m'+(acc>100?'. Señal débil: espera unos segundos al aire libre y vuelve a intentarlo.':'.'),acc<=100);
+    setOrigin({lat:a,lon:c});
+    msg('Ubicación tomada del GPS, precisión ±'+Math.round(acc)+' m'+(acc>100?'. Señal débil: espera unos segundos al aire libre y vuelve a intentarlo.':'.'),acc<=100);
   },e=>{fin();
+    if(auto&&e.code===1){msg('Sin permiso de ubicación: se usa la última ubicación guardada. Toca el botón para intentarlo de nuevo o escribe tus coordenadas.');return;}
     msg(e.code===1?'Permiso de ubicación denegado. Actívalo en los ajustes del navegador para este sitio y vuelve a intentarlo.'
       :e.code===3?'El GPS tardó demasiado. Activa la ubicación del teléfono, sal al aire libre y vuelve a intentarlo.'
       :'No se pudo obtener la ubicación. Revisa que el GPS del teléfono esté encendido.');
-    if(isMobile()&&view==='map')setView('list');
-  },{enableHighAccuracy:true,timeout:20000,maximumAge:0});
+  },{enableHighAccuracy:true,timeout:20000,maximumAge:auto?60000:0});
 }
-$('#gpsBtn').onclick=useGps;$('#gpsMap').onclick=useGps;
+$('#gpsBtn').onclick=()=>useGps();$('#gpsMap').onclick=()=>useGps();
 
 /* ---------- vistas ---------- */
 function setView(v){
@@ -637,7 +604,7 @@ function renderTour(){
   let start=O,n=0,h='',tot=0;
   for(let k=0;k<seq.length;k+=10){const chunk=seq.slice(k,k+10);n++;
     const dest=chunk[chunk.length-1],wps=chunk.slice(0,-1);let dist=0,p=start;chunk.forEach(c=>{dist+=km(p,c);p=c;});tot+=dist;
-    h+=`<li class="leg"><strong>Tramo ${n}</strong><span class="d">${dist.toFixed(1)} km</span><code>${start===O?'Origen':'OT'+start.i} → ${chunk.map(c=>'OT'+c.i).join(' → ')}</code><a class="btn pri" target="_blank" rel="noopener" href="${gDir(start,dest,wps)}"><i class="ph ph-navigation-arrow"></i>Abrir tramo ${n} en Google Maps</a></li>`;
+    h+=`<li class="leg"><strong>Tramo ${n}</strong><span class="d">${dist.toFixed(1)} km</span><code>${start===O?'Tu ubicación':'OT'+start.i} → ${chunk.map(c=>'OT'+c.i).join(' → ')}</code><a class="btn pri" target="_blank" rel="noopener" href="${gDir(start,dest,wps)}"><i class="ph ph-navigation-arrow"></i>Abrir tramo ${n} en Google Maps</a></li>`;
     start=dest;}
   legs.innerHTML=h+`<li class="leg"><span class="note">${seq.length} órdenes, ${tot.toFixed(1)} km en línea recta en total.</span></li>`;
 }
@@ -686,6 +653,7 @@ const STORE={
 $('#orig').value=f6(O.lat)+', '+f6(O.lon);
 setView(isMobile()?'map':'list');
 renderAll();fitAll();
+useGps(true);
 STORE.init(N=>{S={};for(const k in N)S[k]=norm(N[k]);renderAll();},t=>{$('#sync').textContent=t;});
 </script>
 </body>
