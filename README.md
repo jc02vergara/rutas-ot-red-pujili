@@ -2,7 +2,7 @@
 
 Página para llegar a las 32 órdenes de trabajo del Contrato 016/2026 (P) – Consorcio Red Pujilí (Latacunga y Pujilí, Cotopaxi) y registrar su estado de campo.
 
-- Enlaces de **Google Maps** y **Waze** desde un origen fijo o personalizado (pegar coordenadas o tocar el mapa).
+- Enlaces de **Google Maps** y **Waze** desde un origen fijo o personalizado: **GPS del teléfono** (botón «Mi ubicación»), pegar coordenadas o tocar el mapa.
 - **Estado por orden**: Pendiente, Visitado, Capacitado, Cerrado, Con observación, más nota de campo.
 - Estados guardados en el **localStorage** del navegador (`ot-estados`); cada cambio queda en `ot-historial` (últimos 3000).
 - Los datos viven solo en ese dispositivo y navegador: usa **Exportar respaldo** / **Importar respaldo** (JSON) para copiarlos a otro equipo o guardarlos.

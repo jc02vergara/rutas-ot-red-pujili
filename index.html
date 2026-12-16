@@ -145,11 +145,12 @@ svg.map{display:block;width:100%;height:auto;max-width:100%;cursor:crosshair;tou
 
   <form class="panel origin" id="f">
     <div class="fld">
-      <label class="lbl" for="orig">Origen (lat, lon) · pega coordenadas o toca el mapa</label>
+      <label class="lbl" for="orig">Origen (lat, lon) · usa el GPS, pega coordenadas o toca el mapa</label>
       <input id="orig" class="field mono" autocomplete="off" inputmode="decimal" value="-0.927145065763703, -78.61932669498853">
     </div>
     <div class="chips">
-      <button type="submit" class="btn pri">Aplicar</button>
+      <button type="button" class="btn pri" id="gpsBtn">Mi ubicación (GPS)</button>
+      <button type="submit" class="btn">Aplicar</button>
       <button type="button" class="btn" data-o="-0.927145065763703,-78.61932669498853">Punto base</button>
       <button type="button" class="btn" data-o="-0.934400,-78.615600">Latacunga</button>
       <button type="button" class="btn" data-o="-0.957300,-78.696300">Pujilí</button>
@@ -259,6 +260,23 @@ $('#f').addEventListener('submit',e=>{e.preventDefault();
   let a=+m[1],b=+m[2]; if(Math.abs(a)>Math.abs(b)) [a,b]=[b,a];
   if(Math.abs(a)>5||b>-75||b<-82){$('#msg').textContent='La coordenada queda fuera de Ecuador continental. Revisa el orden lat, lon.';return;}
   $('#msg').textContent='';setOrigin({lat:a,lon:b});});
+$('#gpsBtn').addEventListener('click',()=>{
+  const b=$('#gpsBtn'),msg=$('#msg');
+  if(!('geolocation' in navigator)){msg.textContent='Este navegador no tiene acceso al GPS. Pega las coordenadas o toca el mapa.';return;}
+  if(!window.isSecureContext){msg.textContent='El GPS solo funciona si la página se abre con https://.';return;}
+  b.disabled=true;b.textContent='Buscando señal GPS…';msg.textContent='';
+  const fin=()=>{b.disabled=false;b.textContent='Mi ubicación (GPS)';};
+  navigator.geolocation.getCurrentPosition(p=>{fin();
+    const {latitude:a,longitude:c,accuracy:acc}=p.coords;
+    if(Math.abs(a)>5||c>-75||c<-82){msg.textContent='El GPS dio una ubicación fuera de Ecuador continental ('+f6(a)+', '+f6(c)+'). No se aplicó.';return;}
+    setOrigin({lat:a,lon:c});
+    msg.textContent='Origen tomado del GPS · precisión ±'+Math.round(acc)+' m'+(acc>100?'. Señal débil: espera unos segundos al aire libre y vuelve a tocar el botón.':'.');
+  },e=>{fin();
+    msg.textContent=e.code===1?'Permiso de ubicación denegado. Actívalo en los ajustes del navegador para este sitio y vuelve a intentarlo.'
+      :e.code===3?'El GPS tardó demasiado. Activa la ubicación del teléfono, sal al aire libre y vuelve a intentarlo.'
+      :'No se pudo obtener la ubicación. Revisa que el GPS del teléfono esté encendido.';
+  },{enableHighAccuracy:true,timeout:20000,maximumAge:0});
+});
 document.querySelectorAll('[data-o]').forEach(b=>b.addEventListener('click',()=>{const [a,c]=b.dataset.o.split(',');$('#msg').textContent='';setOrigin({lat:a,lon:c});}));
 $('#q').addEventListener('input',renderList);
 $('#skipDone').addEventListener('change',renderTour);
