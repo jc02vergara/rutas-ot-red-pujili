@@ -121,11 +121,13 @@ select.field{padding-right:6px}
 .opt{position:relative}
 .opt input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
 .opt span{display:flex;align-items:center;gap:8px;height:36px;padding:0 10px;border:1px solid var(--line2);border-radius:var(--r);font-size:13px;font-weight:500;color:var(--ink2)}
-.opt span i{width:12px;height:12px;border-radius:2px;background:var(--stc);flex:none}
+.opt span i{width:16px;height:16px;border-radius:2px;flex:none;display:grid;place-items:center;font-size:12px;color:transparent;border:1.5px solid var(--stc)}
+.opt input:checked+span i{background:var(--stc);color:#fff}
+.fsec h3 .hint{font-weight:400;margin-left:6px}
+.obsi{color:var(--st-observado);font-size:13px;vertical-align:-2px}
 .opt:hover span{background:var(--hover)}
 .opt input:checked+span{border-color:var(--stc);box-shadow:inset 0 0 0 1px var(--stc);background:color-mix(in srgb,var(--stc) 9%,var(--panel));color:var(--ink);font-weight:600}
 .opt input:focus-visible+span{outline:2px solid var(--ink);outline-offset:1px}
-.opt:last-child{grid-column:1/-1}
 .nota{width:100%;min-height:76px;padding:8px 10px;border:1px solid var(--line2);border-radius:var(--r);background:var(--panel);font-size:14px;resize:vertical;line-height:1.4}
 .nota:focus{outline:none;border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
 .nfoot{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--mute)}
@@ -180,6 +182,7 @@ button.lg[aria-pressed="true"]{background:var(--sunk);box-shadow:inset 0 0 0 1px
 .lg .sym{justify-self:center}
 .sym-pt{width:16px;height:16px;border-radius:50%;background:var(--stc);border:2px solid #fff;box-shadow:0 0 0 1px var(--stc)}
 .sym-pt.pendiente{background:#fff;border-color:var(--stc);box-shadow:none}
+.sym-pt.obs{background:#fff;border:2px solid #fff;box-shadow:0 0 0 2px var(--st-observado)}
 .sym-pt.chk{background:#fff;border:2px dashed var(--ink2);box-shadow:none}
 .sym-area{width:18px;height:12px;border:1.5px solid var(--ink2);background:color-mix(in srgb,var(--ink2) 14%,transparent)}
 .sym-org{width:12px;height:12px;background:var(--ink);transform:rotate(45deg);border:2px solid #fff;box-shadow:0 0 0 1px var(--ink)}
@@ -193,7 +196,7 @@ button.lg[aria-pressed="true"]{background:var(--sunk);box-shadow:inset 0 0 0 1px
 .peek .ph-top{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center}
 .peek .t{font-weight:600;line-height:1.25}
 .peek .s{font-size:12px;color:var(--mute)}
-.peek .acts3{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:6px}
+.peek .acts3{display:grid;grid-template-columns:1.4fr 1fr 36px 1fr;gap:6px}
 
 /* Leaflet: aplanado */
 .leaflet-container{font:12px var(--f)}
@@ -204,6 +207,8 @@ button.lg[aria-pressed="true"]{background:var(--sunk);box-shadow:inset 0 0 0 1px
 .mk{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:600 11px var(--fm);color:#fff;background:var(--stc);border:2px solid #fff;box-shadow:0 0 0 1px var(--stc)}
 .mk.pendiente{background:#fff;color:var(--ink);border-color:var(--stc);box-shadow:none}
 .mk.chk{border-style:dashed;border-color:var(--ink2)}
+.mk.obs{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--st-observado)}
+.mk.pendiente.obs{box-shadow:0 0 0 2px var(--st-observado)}
 .mk.sel{width:32px;height:32px;margin:-3px;font-size:12px;box-shadow:0 0 0 2px #fff,0 0 0 4px var(--ink)}
 .og{width:16px;height:16px;background:var(--ink);transform:rotate(45deg);border:3px solid #fff;box-shadow:0 0 0 1px var(--ink)}
 .leaflet-tooltip.nm{background:var(--panel);border:1px solid var(--line2);border-radius:var(--r);box-shadow:none;padding:1px 6px;font:500 11px var(--f);color:var(--ink)}
@@ -332,7 +337,7 @@ button.lg[aria-pressed="true"]{background:var(--sunk);box-shadow:inset 0 0 0 1px
     <details class="mpanel legend" id="legend">
       <summary>Leyenda <i class="ph ph-caret-up"></i></summary>
       <div class="lb">
-        <h3>Estado de la orden</h3>
+        <h3>Estado (color del más avanzado)</h3>
         <div id="lgStates"></div>
         <h3>Otros elementos</h3>
         <div class="lg"><span class="sym sym-pt chk"></span><span>Coordenada a verificar</span></div>
@@ -366,7 +371,15 @@ const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.par
 let O={lat:-0.927145065763703,lon:-78.61932669498853}, Oacc=null, sel=null, fSt=null, S={}, rowState={}, view='list', picking=false;
 {const s=ls.get('ot-origin',null); if(s&&isFinite(s.lat)) O={lat:+s.lat,lon:+s.lon};}
 S=ls.get('ot-estados',null)||ls.get('ot-estados-cache',{})||{};
-const st=i=>(S[i]&&STL[S[i].estado])?S[i].estado:'pendiente';
+const PROG=['cerrado','capacitado','visitado'], MARK=['visitado','capacitado','cerrado','observado'];
+const norm=r=>{if(!r)return r;let e=Array.isArray(r.estados)?r.estados:(r.estado&&r.estado!=='pendiente'?[r.estado]:[]);
+  e=MARK.filter(k=>e.includes(k));const o={...r,estados:e};delete o.estado;return o;};
+for(const k in S)S[k]=norm(S[k]);
+const ests=i=>(S[i]&&S[i].estados)||[];
+const has=(i,k)=>k==='pendiente'?!ests(i).some(x=>x!=='observado'):ests(i).includes(k);
+const obs=i=>ests(i).includes('observado');
+const st=i=>PROG.find(k=>ests(i).includes(k))||'pendiente';
+const lab=i=>{const e=ests(i).filter(k=>k!=='observado');return (e.length?e.map(k=>STL[k]).join(', '):'Pendiente')+(obs(i)?' · con observación':'');};
 const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fdt=iso=>{try{return new Date(iso).toLocaleString('es-EC',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});}catch(e){return '';}};
 const f6=x=>(+x).toFixed(6);
@@ -412,15 +425,15 @@ $('#ovs').addEventListener('change',e=>{OVS[e.target.value].on=e.target.checked;
 function saveOvs(){ls.set('ot-capas',Object.fromEntries(Object.entries(OVS).map(([k,o])=>[k,o.on])));}
 
 const q=()=>$('#q').value.trim().toLowerCase();
-const vis=d=>(!fSt||st(d.i)===fSt)&&(!q()||(d.s+' '+d.ot+' '+d.parr+' ot'+d.i+' '+STL[st(d.i)]+' '+((S[d.i]||{}).nota||'')).toLowerCase().includes(q()));
+const vis=d=>(!fSt||has(d.i,fSt))&&(!q()||(d.s+' '+d.ot+' '+d.parr+' ot'+d.i+' '+lab(d.i)+' '+((S[d.i]||{}).nota||'')).toLowerCase().includes(q()));
 const mkIcon=d=>{const s=st(d.i);return L.divIcon({className:'',iconSize:[26,26],iconAnchor:[13,13],
-  html:`<div class="mk ${s}${d.w?' chk':''}${sel===d.i?' sel':''}" style="--stc:var(--st-${s})">${d.i}</div>`});};
+  html:`<div class="mk ${s}${d.w?' chk':''}${obs(d.i)?' obs':''}${sel===d.i?' sel':''}" style="--stc:var(--st-${s})">${d.i}</div>`});};
 
 function drawMap(){
   gAreas.clearLayers();gPts.clearLayers();gLines.clearLayers();gOrg.clearLayers();
   const shown=D.filter(vis);
   if(OVS.areas.on) shown.forEach(d=>{const c=COL[st(d.i)],s=sel===d.i;
-    L.polygon(d.p,{color:c,weight:s?3:1.5,fillColor:c,fillOpacity:s?.3:.14,opacity:.95}).on('click',ev=>{L.DomEvent.stop(ev);if(!picking)pick(d.i);else setOrigin(ev.latlng,'mapa');}).bindTooltip(`OT${d.i} ${esc(d.s)}`,{sticky:true,className:'nm'}).addTo(gAreas);});
+    L.polygon(d.p,{color:obs(d.i)?COL.observado:c,dashArray:obs(d.i)?'5 4':null,weight:s?3:1.5,fillColor:c,fillOpacity:s?.3:.14,opacity:.95}).on('click',ev=>{L.DomEvent.stop(ev);if(!picking)pick(d.i);else setOrigin(ev.latlng,'mapa');}).bindTooltip(`OT${d.i} ${esc(d.s)}`,{sticky:true,className:'nm'}).addTo(gAreas);});
   if(OVS.recorrido.on){const seq=tourSeq();if(seq.length)L.polyline([[O.lat,O.lon],...seq.map(d=>[d.lat,d.lon])],{color:TOUR,weight:2.5,opacity:.85,interactive:false}).addTo(gLines);}
   if(OVS.linea.on&&sel&&byId[sel])L.polyline([[O.lat,O.lon],[byId[sel].lat,byId[sel].lon]],{color:INK,weight:2,dashArray:'6 6',interactive:false}).addTo(gLines);
   if(OVS.puntos.on) shown.forEach(d=>{const m=L.marker([d.lat,d.lon],{icon:mkIcon(d),title:`OT${d.i} ${d.s}`,riseOnHover:true,zIndexOffset:sel===d.i?1000:0})
@@ -431,6 +444,7 @@ function drawMap(){
   L.marker([O.lat,O.lon],{icon:L.divIcon({className:'',iconSize:[16,16],iconAnchor:[8,8],html:'<div class="og"></div>'}),title:'Origen',zIndexOffset:2000,keyboard:false}).addTo(gOrg);
 }
 function fitAll(){const b=L.latLngBounds(D.flatMap(d=>d.p));b.extend([O.lat,O.lon]);map.fitBounds(b,isMobile()?{padding:[30,30]}:{paddingTopLeft:[250,30],paddingBottomRight:[60,30]});}
+function zoomArea(d){map.flyToBounds(L.latLngBounds(d.p),{padding:isMobile()?[30,30]:[60,60],maxZoom:18,duration:.6});}
 function flyTo(d){const b=L.latLngBounds(d.p);map.flyToBounds(b,{padding:isMobile()?[40,40]:[80,80],maxZoom:16,duration:.6});}
 
 map.on('click',e=>{if(picking){setOrigin(e.latlng,'mapa');return;}if(sel){sel=null;renderAll();}});
@@ -504,22 +518,22 @@ function savedHtml(i){const rec=S[i]||{},rs=rowState[i];let h='';
 function setRowState(i,s){rowState[i]=s;const n=document.getElementById('sv'+i);if(n)n.innerHTML=savedHtml(i);}
 async function save(i,patch){
   const prev=S[i]?{...S[i]}:null;
-  S[i]={...(S[i]||{estado:'pendiente',nota:''}),...patch,fecha:new Date().toISOString()};
+  S[i]={...(S[i]||{estados:[],nota:''}),...patch,fecha:new Date().toISOString()};
   setRowState(i,'saving');renderSummary();renderList();drawMap();renderTour();renderPeek();
   try{await STORE.save(i,S[i]);setRowState(i,'ok');renderHist(i);setTimeout(()=>{if(rowState[i]==='ok')setRowState(i,null);},2500);}
   catch(e){S[i]=prev||undefined;setRowState(i,'err');renderSummary();renderList();drawMap();renderTour();}
 }
 
 /* ---------- panel ---------- */
-function counts(){const c={};ST.forEach(([k])=>c[k]=0);D.forEach(d=>c[st(d.i)]++);return c;}
+function counts(){const c={};ST.forEach(([k])=>c[k]=D.filter(d=>has(d.i,k)).length);c.main={};PROG.forEach(k=>c.main[k]=D.filter(d=>st(d.i)===k).length);return c;}
 function renderSummary(){
   const c=counts();
   $('#hsum').innerHTML=`<b>${c.cerrado}</b> de ${D.length} cerradas`;
   const bar=$('#bar');bar.textContent='';
-  ['cerrado','capacitado','visitado','observado'].forEach(k=>{const s=document.createElement('span');s.style.setProperty('--stc','var(--st-'+k+')');s.style.width=(c[k]/D.length*100)+'%';bar.appendChild(s);});
+  ['cerrado','capacitado','visitado'].forEach(k=>{const s=document.createElement('span');s.style.setProperty('--stc','var(--st-'+k+')');s.style.width=(c.main[k]/D.length*100)+'%';bar.appendChild(s);});
   const chip=(k,l)=>`<button type="button" class="chip" data-k="${k}" aria-pressed="${fSt===k}" style="--stc:var(--st-${k})"><i></i>${l}<b>${c[k]}</b></button>`;
   $('#chips').innerHTML=ST.map(([k,l])=>chip(k,l)).join('');
-  $('#lgStates').innerHTML=ST.map(([k,l])=>`<button type="button" class="lg" data-k="${k}" aria-pressed="${fSt===k}" style="--stc:var(--st-${k})" title="Mostrar solo: ${l}"><span class="sym sym-pt ${k}"></span><span>${l}</span><b>${c[k]}</b></button>`).join('');
+  $('#lgStates').innerHTML=ST.map(([k,l])=>`<button type="button" class="lg" data-k="${k}" aria-pressed="${fSt===k}" style="--stc:var(--st-${k})" title="Mostrar solo: ${l}"><span class="sym sym-pt ${k==='observado'?'obs':k}"></span><span>${l}</span><b>${c[k]}</b></button>`).join('');
 }
 function toggleState(k){fSt=fSt===k?null:k;if(sel&&byId[sel]&&!vis(byId[sel]))sel=null;renderAll();}
 $('#chips').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)toggleState(b.dataset.k);});
@@ -535,7 +549,7 @@ function renderList(){
   rows.innerHTML=arr.map(d=>{const s=st(d.i);return `<li><button type="button" class="ri" data-i="${d.i}" style="--stc:var(--st-${s})">
     <span class="badge ${s}">${d.i}</span>
     <span><span class="t" style="display:block">${esc(d.s)}</span><span class="s" style="display:block">${d.ot} · ${esc(d.parr.split(' (')[0])}</span></span>
-    <span class="d">${d.km.toFixed(1)} km<small>${STL[s]}</small></span></button></li>`;}).join('');
+    <span class="d">${d.km.toFixed(1)} km<small>${ests(d.i).filter(k=>k!=='observado').map(k=>STL[k]).join(' + ')||'Pendiente'}${obs(d.i)?' <i class="ph ph-warning-circle obsi" title="Con observación"></i>':''}</small></span></button></li>`;}).join('');
 }
 $('#rows').addEventListener('click',e=>{const b=e.target.closest('.ri');if(b)pick(+b.dataset.i,{open:true});});
 
@@ -555,14 +569,15 @@ function renderFicha(){
         <a class="btn pri" target="_blank" rel="noopener" href="${gDir(O,d)}"><i class="ph ph-navigation-arrow"></i>Cómo llegar en Google Maps</a>
         <a class="btn" target="_blank" rel="noopener" href="${waze(d)}"><i class="ph ph-car-profile"></i>Waze</a>
         <a class="btn" target="_blank" rel="noopener" href="${gPt(d)}"><i class="ph ph-map-pin"></i>Ver punto</a>
+        <button type="button" class="btn" id="zArea" style="grid-column:1/-1"><i class="ph ph-polygon"></i>Zoom al área de la orden</button>
       </div>
       ${d.w?'<div class="alert"><i class="ph ph-warning"></i><span>Coordenada a verificar en campo.</span></div>':''}
       ${big(d)?'<div class="alert"><i class="ph ph-warning"></i><span>Área extensa: el punto puede quedar lejos de la vía.</span></div>':''}
     </div>
     <div class="fsec">
-      <h3>Estado</h3>
-      <fieldset class="seg"><legend>Estado de OT${d.i}</legend>
-        ${ST.map(([k,l])=>`<label class="opt" style="--stc:var(--st-${k})"><input type="radio" name="st" value="${k}" ${s===k?'checked':''}><span><i></i>${l}</span></label>`).join('')}
+      <h3>Estado <span class="hint">marca todos los que apliquen; sin marcas queda Pendiente</span></h3>
+      <fieldset class="seg"><legend>Estados de OT${d.i}</legend>
+        ${MARK.map(k=>`<label class="opt" style="--stc:var(--st-${k})"><input type="checkbox" name="st" value="${k}" ${has(d.i,k)?'checked':''}><span><i class="ph ph-check"></i>${STL[k]}</span></label>`).join('')}
       </fieldset>
       <div>
         <label class="lbl" for="nt${d.i}">Nota de campo</label>
@@ -581,7 +596,8 @@ function renderFicha(){
     </div>
     <div class="fsec" id="hsec"></div>`;
   $('#back').onclick=closeFicha;
-  f.querySelectorAll('input[name=st]').forEach(x=>x.addEventListener('change',e=>save(d.i,{estado:e.target.value})));
+  $('#zArea').onclick=()=>{if(isMobile())setView('map');setTimeout(()=>zoomArea(d),isMobile()?60:0);};
+  f.querySelectorAll('input[name=st]').forEach(x=>x.addEventListener('change',()=>save(d.i,{estados:[...f.querySelectorAll('input[name=st]:checked')].map(y=>y.value)})));
   const nt=$('#nt'+d.i);
   nt.addEventListener('input',()=>{$('#nc'+d.i).textContent=nt.value.length+'/500';});
   nt.addEventListener('blur',()=>{const v=nt.value.trim();if(v!==((S[d.i]||{}).nota||''))save(d.i,{nota:v});});
@@ -592,7 +608,7 @@ function renderFicha(){
 function renderHist(i){
   const h=$('#hsec');if(!h||sel!==i)return;
   const H=(ls.get('ot-historial',[])||[]).filter(x=>x.item===i).slice(-6).reverse();
-  h.innerHTML='<h3>Historial en este dispositivo</h3>'+(H.length?'<ul class="hist">'+H.map(x=>`<li style="--stc:var(--st-${STL[x.estado]?x.estado:'pendiente'})"><i></i><span><b>${STL[x.estado]||x.estado}</b> <span class="w">${fdt(x.fecha)}${x.por?' por '+esc(x.por):''}</span>${x.nota?'<br><span class="w">'+esc(x.nota)+'</span>':''}</span></li>`).join('')+'</ul>':'<p class="note">Sin cambios registrados.</p>');
+  h.innerHTML='<h3>Historial en este dispositivo</h3>'+(H.length?'<ul class="hist">'+H.map(x=>{const e=norm(x).estados,m=PROG.find(k=>e.includes(k))||'pendiente';return `<li style="--stc:var(--st-${m})"><i></i><span><b>${e.length?e.map(k=>STL[k]).join(', '):'Pendiente'}</b> <span class="w">${fdt(x.fecha)}${x.por?' por '+esc(x.por):''}</span>${x.nota?'<br><span class="w">'+esc(x.nota)+'</span>':''}</span></li>`;}).join('')+'</ul>':'<p class="note">Sin cambios registrados.</p>');
 }
 
 function renderPeek(){
@@ -601,16 +617,17 @@ function renderPeek(){
   if(!on){p.hidden=true;return;}
   const d=byId[sel],s=st(d.i);p.hidden=false;
   p.innerHTML=`<div class="ph-top"><span class="badge ${s}" style="--stc:var(--st-${s})">${d.i}</span>
-    <div><div class="t">${esc(d.s)}</div><div class="s">${STL[s]} · ${km(O,d).toFixed(1)} km</div></div>
+    <div><div class="t">${esc(d.s)}</div><div class="s">${lab(d.i)} · ${km(O,d).toFixed(1)} km</div></div>
     <button type="button" class="btn icon-btn" id="pkX" aria-label="Cerrar"><i class="ph ph-x"></i></button></div>
     <div class="acts3"><a class="btn pri" target="_blank" rel="noopener" href="${gDir(O,d)}"><i class="ph ph-navigation-arrow"></i>Ir</a>
     <a class="btn" target="_blank" rel="noopener" href="${waze(d)}">Waze</a>
+    <button type="button" class="btn icon-btn" id="pkZ" aria-label="Zoom al área" title="Zoom al área"><i class="ph ph-polygon"></i></button>
     <button type="button" class="btn" id="pkF">Ficha</button></div>`;
-  $('#pkX').onclick=closeFicha;$('#pkF').onclick=()=>setView('list');
+  $('#pkX').onclick=closeFicha;$('#pkZ').onclick=()=>zoomArea(d);$('#pkF').onclick=()=>setView('list');
 }
 
 function tourSeq(){
-  const skip=$('#skipDone').checked,left=D.filter(d=>!(skip&&st(d.i)==='cerrado')),seq=[];let cur=O;
+  const skip=$('#skipDone').checked,left=D.filter(d=>!(skip&&has(d.i,'cerrado'))),seq=[];let cur=O;
   while(left.length){let bi=0,bd=1e9;left.forEach((d,j)=>{const k=km(cur,d);if(k<bd){bd=k;bi=j;}});cur=left.splice(bi,1)[0];seq.push(cur);}
   return seq;
 }
@@ -639,7 +656,7 @@ const STORE={
   me.addEventListener('change',()=>ls.set('ot-me',me.value.trim()));
   try{localStorage.setItem('ot-test','1');localStorage.removeItem('ot-test');}
   catch(e){onStatus('El navegador no permite guardar datos (modo privado o bloqueado). Los cambios se perderán al cerrar.');return;}
-  if(ls.get(K_EST,null)==null){this.write(K_EST,S);try{localStorage.removeItem('ot-estados-cache');}catch(e){}}
+  this.write(K_EST,S);try{localStorage.removeItem("ot-estados-cache");}catch(e){}
   onStatus('Guardado en este dispositivo.');
   window.addEventListener('storage',e=>{if(e.key===K_EST)onData(ls.get(K_EST,{})||{});});
   $('#expBtn').addEventListener('click',()=>{
@@ -651,7 +668,7 @@ const STORE={
    try{const j=JSON.parse(await f.text());const est=j&&j.estados;
     if(!est||typeof est!=='object'||Array.isArray(est))throw 0;
     const N={};Object.keys(est).forEach(k=>{const i=+k,r=est[k];
-     if(byId[i]&&r&&STL[r.estado])N[i]={estado:r.estado,nota:String(r.nota||'').slice(0,500),fecha:r.fecha||null,por:String(r.por||'').slice(0,60)};});
+     if(byId[i]&&r&&(Array.isArray(r.estados)||STL[r.estado]))N[i]={...norm(r),nota:String(r.nota||'').slice(0,500),fecha:r.fecha||null,por:String(r.por||'').slice(0,60)};});
     if(!confirm('Se reemplazarán los estados de este dispositivo con '+Object.keys(N).length+' órdenes del respaldo. ¿Continuar?'))return;
     this.write(K_EST,N);if(Array.isArray(j.historial))this.write(K_HIS,j.historial.slice(-HIS_MAX));
     onData(N);onStatus('Respaldo importado: '+Object.keys(N).length+' órdenes.');
@@ -661,7 +678,7 @@ const STORE={
  async save(i,rec){
   const me=$('#me').value.trim();rec.por=me;
   const all=ls.get(K_EST,{})||{};all[i]=rec;this.write(K_EST,all);
-  const h=ls.get(K_HIS,[])||[];h.push({item:i,estado:rec.estado,nota:rec.nota||'',por:me,fecha:rec.fecha});
+  const h=ls.get(K_HIS,[])||[];h.push({item:i,estados:rec.estados,nota:rec.nota||'',por:me,fecha:rec.fecha});
   try{this.write(K_HIS,h.slice(-HIS_MAX));}catch(e){}
  }
 };
@@ -669,7 +686,7 @@ const STORE={
 $('#orig').value=f6(O.lat)+', '+f6(O.lon);
 setView(isMobile()?'map':'list');
 renderAll();fitAll();
-STORE.init(N=>{S=N;renderAll();},t=>{$('#sync').textContent=t;});
+STORE.init(N=>{S={};for(const k in N)S[k]=norm(N[k]);renderAll();},t=>{$('#sync').textContent=t;});
 </script>
 </body>
 </html>
