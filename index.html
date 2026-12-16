@@ -197,6 +197,8 @@ button.lg[aria-pressed="true"]{background:var(--sunk);box-shadow:inset 0 0 0 1px
 .leaflet-control-attribution{font-size:10px;background:color-mix(in srgb,var(--panel) 85%,transparent)!important}
 .leaflet-bottom.leaflet-right .leaflet-control-scale{margin:0 12px 44px 0}
 .leaflet-control-scale-line{border-color:var(--ink2);background:color-mix(in srgb,var(--panel) 85%,transparent);font:11px var(--fm);color:var(--ink)}
+.me{width:18px;height:18px;border-radius:50%;background:#1a73e8;border:3px solid #fff;box-shadow:0 0 0 1px rgb(26 115 232 / .5),0 0 0 7px rgb(26 115 232 / .18)}
+.sym-me{width:14px;height:14px;border-radius:50%;background:#1a73e8;border:2px solid #fff;box-shadow:0 0 0 1px rgb(26 115 232 / .5)}
 .mk{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:600 11px var(--fm);color:#fff;background:var(--stc);border:2px solid #fff;box-shadow:0 0 0 1px var(--stc)}
 .mk.pendiente{background:#fff;color:var(--ink);border-color:var(--stc);box-shadow:none}
 .mk.chk{border-style:dashed;border-color:var(--ink2)}
@@ -320,6 +322,7 @@ button.lg[aria-pressed="true"]{background:var(--sunk);box-shadow:inset 0 0 0 1px
         <h3>Estado (color del más avanzado)</h3>
         <div id="lgStates"></div>
         <h3>Otros elementos</h3>
+        <div class="lg"><span class="sym sym-me"></span><span>Estás aquí</span></div>
         <div class="lg"><span class="sym sym-pt chk"></span><span>Coordenada a verificar</span></div>
         <div class="lg"><span class="sym sym-area"></span><span>Área de implantación</span></div>
         <div class="lg"><span class="sym sym-tour"></span><span>Recorrido sugerido</span></div>
@@ -344,7 +347,7 @@ const $=s=>document.querySelector(s);
 const ST=[['pendiente','Pendiente'],['visitado','Visitado'],['capacitado','Capacitado'],['cerrado','Cerrado'],['observado','Con observación']];
 const STL=Object.fromEntries(ST);
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
-let O={lat:-0.927145065763703,lon:-78.61932669498853}, sel=null, fSt=null, S={}, rowState={}, view='list';
+let O={lat:-0.927145065763703,lon:-78.61932669498853}, Oacc=null, sel=null, fSt=null, S={}, rowState={}, view='list';
 {const s=ls.get('ot-origin',null); if(s&&isFinite(s.lat)) O={lat:+s.lat,lon:+s.lon};}
 S=ls.get('ot-estados',null)||ls.get('ot-estados-cache',{})||{};
 const PROG=['cerrado','capacitado','visitado'], MARK=['visitado','capacitado','cerrado','observado'];
@@ -391,7 +394,7 @@ const OVS={areas:{n:'Áreas de implantación',on:true},puntos:{n:'Puntos de dest
 let base=ls.get('ot-base','claro'); if(!BASES[base]) base='claro';
 {const o=ls.get('ot-capas',null); if(o) for(const k in OVS) if(k in o) OVS[k].on=!!o[k];}
 BASES[base].l.addTo(map);
-const gAreas=L.featureGroup().addTo(map), gPts=L.featureGroup().addTo(map), gLines=L.layerGroup().addTo(map);
+const gAreas=L.featureGroup().addTo(map), gPts=L.featureGroup().addTo(map), gLines=L.layerGroup().addTo(map), gMe=L.layerGroup().addTo(map);
 
 function setBase(k){map.removeLayer(BASES[base].l);base=k;BASES[k].l.addTo(map);BASES[k].l.bringToBack&&BASES[k].l.bringToBack();ls.set('ot-base',k);}
 $('#bases').innerHTML=Object.entries(BASES).map(([k,b])=>`<label><input type="radio" name="base" value="${k}" ${k===base?'checked':''}>${b.n}</label>`).join('');
@@ -405,8 +408,9 @@ const vis=d=>(!fSt||has(d.i,fSt))&&(!q()||(d.s+' '+d.ot+' '+d.parr+' ot'+d.i+' '
 const mkIcon=d=>{const s=st(d.i);return L.divIcon({className:'',iconSize:[26,26],iconAnchor:[13,13],
   html:`<div class="mk ${s}${d.w?' chk':''}${obs(d.i)?' obs':''}${sel===d.i?' sel':''}" style="--stc:var(--st-${s})">${d.i}</div>`});};
 
-function drawMap(){
-  gAreas.clearLayers();gPts.clearLayers();gLines.clearLayers();
+function drawMap(){drawMapCore();drawMe();}
+function drawMapCore(){
+  gAreas.clearLayers();gPts.clearLayers();gLines.clearLayers();gMe.clearLayers();
   const shown=D.filter(vis);
   if(OVS.areas.on) shown.forEach(d=>{const c=COL[st(d.i)],s=sel===d.i;
     L.polygon(d.p,{color:obs(d.i)?COL.observado:c,dashArray:obs(d.i)?'5 4':null,weight:s?3:1.5,fillColor:c,fillOpacity:s?.3:.14,opacity:.95}).on('click',ev=>{L.DomEvent.stop(ev);pick(d.i);}).bindTooltip(`OT${d.i} ${esc(d.s)}`,{sticky:true,className:'nm'}).addTo(gAreas);});
@@ -416,6 +420,10 @@ function drawMap(){
     if(OVS.nombres.on)m.bindTooltip(esc(d.s),{permanent:true,direction:'right',offset:[14,0],className:'nm'});
     m.addTo(gPts);});
 }
+function drawMe(){gMe.clearLayers();
+  if(Oacc&&Oacc<3000)L.circle([O.lat,O.lon],{radius:Oacc,color:'#1a73e8',weight:1,opacity:.5,fillColor:'#1a73e8',fillOpacity:.1,interactive:false}).addTo(gMe);
+  L.marker([O.lat,O.lon],{icon:L.divIcon({className:'',iconSize:[18,18],iconAnchor:[9,9],html:'<div class="me"></div>'}),title:'Estás aquí',zIndexOffset:3000,keyboard:false})
+   .bindTooltip('Estás aquí'+(Oacc?' (±'+Math.round(Oacc)+' m)':''),{direction:'top',offset:[0,-10],className:'nm'}).addTo(gMe);}
 function fitAll(){const b=L.latLngBounds(D.flatMap(d=>d.p));map.fitBounds(b,isMobile()?{padding:[30,30]}:{paddingTopLeft:[250,30],paddingBottomRight:[60,30]});}
 function zoomArea(d){map.flyToBounds(L.latLngBounds(d.p),{padding:isMobile()?[30,30]:[60,60],maxZoom:18,duration:.6});}
 function flyTo(d){const b=L.latLngBounds(d.p);map.flyToBounds(b,{padding:isMobile()?[40,40]:[80,80],maxZoom:16,duration:.6});}
@@ -430,15 +438,15 @@ $('#layBtn').onclick=()=>{const h=$('#layers').hidden;$('#layers').hidden=!h;$('
 $('#legend').open=!isMobile();
 
 /* ---------- ubicación (punto de partida de distancias y rutas) ---------- */
-function setOrigin(o){O={lat:+o.lat,lon:+o.lon};$('#orig').value=f6(O.lat)+', '+f6(O.lon);ls.set('ot-origin',O);renderAll();}
+function setOrigin(o,acc){O={lat:+o.lat,lon:+o.lon};Oacc=acc||null;$('#orig').value=f6(O.lat)+', '+f6(O.lon);ls.set('ot-origin',O);renderAll();}
 function msg(t,ok){const m=$('#msg');m.textContent=t;m.classList.toggle('ok',!!ok);}
 $('#f').addEventListener('submit',e=>{e.preventDefault();
   const m=$('#orig').value.match(/(-?\d+(?:\.\d+)?)\s*[,; ]\s*(-?\d+(?:\.\d+)?)/);
   if(!m){msg('Formato no válido. Escribe latitud y longitud separadas por coma, por ejemplo -0.9271, -78.6193.');return;}
   let a=+m[1],b=+m[2]; if(Math.abs(a)>Math.abs(b)) [a,b]=[b,a];
   if(Math.abs(a)>5||b>-75||b<-82){msg('La coordenada queda fuera de Ecuador continental. Revisa el orden lat, lon.');return;}
-  msg('Ubicación actualizada.',true);setOrigin({lat:a,lon:b});});
-function useGps(auto){
+  msg('Ubicación actualizada.',true);setOrigin({lat:a,lon:b});map.flyTo([a,b],Math.max(map.getZoom(),14),{duration:.6});});
+function useGps(auto,fly){
   const bs=[$('#gpsBtn'),$('#gpsMap')];
   if(!('geolocation' in navigator)){if(!auto)msg('Este navegador no tiene acceso al GPS. Escribe tus coordenadas y toca Buscar.');return;}
   if(!window.isSecureContext){if(!auto)msg('El GPS solo funciona si la página se abre con https://.');return;}
@@ -447,7 +455,7 @@ function useGps(auto){
   navigator.geolocation.getCurrentPosition(p=>{fin();
     const {latitude:a,longitude:c,accuracy:acc}=p.coords;
     if(Math.abs(a)>5||c>-75||c<-82){msg('El GPS dio una ubicación fuera de Ecuador continental ('+f6(a)+', '+f6(c)+'). No se aplicó.');return;}
-    setOrigin({lat:a,lon:c});
+    setOrigin({lat:a,lon:c},acc);if(fly)map.flyTo([a,c],Math.max(map.getZoom(),15),{duration:.6});
     msg('Ubicación tomada del GPS, precisión ±'+Math.round(acc)+' m'+(acc>100?'. Señal débil: espera unos segundos al aire libre y vuelve a intentarlo.':'.'),acc<=100);
   },e=>{fin();
     if(auto&&e.code===1){msg('Sin permiso de ubicación: se usa la última ubicación guardada. Toca el botón para intentarlo de nuevo o escribe tus coordenadas.');return;}
@@ -456,7 +464,7 @@ function useGps(auto){
       :'No se pudo obtener la ubicación. Revisa que el GPS del teléfono esté encendido.');
   },{enableHighAccuracy:true,timeout:20000,maximumAge:auto?60000:0});
 }
-$('#gpsBtn').onclick=()=>useGps();$('#gpsMap').onclick=()=>useGps();
+$('#gpsBtn').onclick=()=>useGps();$('#gpsMap').onclick=()=>useGps(false,true);
 
 /* ---------- vistas ---------- */
 function setView(v){
